@@ -88,6 +88,32 @@ final class ProductUpdatedTest extends TestCase
         $this->assertSame(0.0, $restored->lowestPrice30Days);
     }
 
+    public function test_partner_codes_flag_defaults_to_false_when_the_sender_omits_it(): void
+    {
+        $payload = $this->makeSentProductUpdated()->toArray();
+        unset($payload['data']['isHandledByPartnerCodes']);
+
+        $this->assertFalse(ProductUpdated::fromArray($payload)->isHandledByPartnerCodes);
+    }
+
+    public function test_round_trip_preserves_partner_codes_flag(): void
+    {
+        $event = $this->makeSentProductUpdated();
+        $event->isHandledByPartnerCodes = true;
+
+        $this->assertTrue(ProductUpdated::fromArray($event->toArray())->isHandledByPartnerCodes);
+    }
+
+    private function makeSentProductUpdated(): ProductUpdated
+    {
+        $event = $this->makeProductUpdated();
+        $event->setSite(Site::PL);
+        $event->setEventId();
+        $event->setSendAt();
+
+        return $event;
+    }
+
     public function test_resource_id_returns_id(): void
     {
         $event = $this->makeProductUpdated();

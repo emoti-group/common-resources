@@ -118,6 +118,7 @@ final class ProductUpdated extends AbstractEmotiEvent implements EmotiEventInter
         public array $seoDescriptions = [],
         public array $variations = [],
         public array $legacyLocations = [],
+        public bool $isHandledByPartnerCodes = false,
         public ?string $event_hash = null,
     ) {
         $this->event_hash ??= $this->getHash();
