@@ -134,3 +134,17 @@ the parameter), so copying an existing event is not a reliable guide. Follow thi
 Same rule for `eventId` and `sendAt`: the traits own them, `dispatch()` sets them. In a test
 that does not call `dispatch()`, call `setSite()` / `setEventId()` / `setSendAt()` by hand
 before `toArray()` — otherwise `toArray()` throws on the uninitialized `sendAt`.
+
+## December code freeze
+
+In November and December, production gets only the changes that must go live.
+The team agrees on the exact freeze dates each year. Full rules:
+https://emotigroup.atlassian.net/wiki/spaces/NNN/pages/1436909569
+
+The freeze is on when agcore has a `next` branch
+(`git ls-remote --heads git@ssh-gitlab.emoti.dev:emoti/gifts/agcore.git next`).
+When it is on:
+
+- New tags of this repo are allowed.
+- Consumer repos bump the version only on their `next` branch, unless the
+  bump must go to production. Ask the user.
