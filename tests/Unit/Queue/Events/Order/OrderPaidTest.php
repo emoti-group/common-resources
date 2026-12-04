@@ -120,6 +120,36 @@ final class OrderPaidTest extends TestCase
         $this->assertSame(0, $restored->sequence);
     }
 
+    public function test_invoice_needed_defaults_to_false_and_round_trips(): void
+    {
+        $event = new OrderPaid(id: 7, site: Site::PL);
+        $this->assertFalse($event->invoiceNeeded);
+
+        $event = new OrderPaid(id: 7, site: Site::PL, invoiceNeeded: true);
+        $event->setSite(Site::PL);
+        $event->setEventId();
+        $event->setSendAt();
+
+        $restored = OrderPaid::fromArray($event->toArray());
+
+        $this->assertTrue($restored->invoiceNeeded);
+    }
+
+    public function test_from_array_defaults_invoice_needed_to_false_when_absent(): void
+    {
+        $event = new OrderPaid(id: 7, site: Site::PL, invoiceNeeded: true);
+        $event->setSite(Site::PL);
+        $event->setEventId();
+        $event->setSendAt();
+
+        $array = $event->toArray();
+        unset($array['data']['invoiceNeeded']);
+
+        $restored = OrderPaid::fromArray($array);
+
+        $this->assertFalse($restored->invoiceNeeded);
+    }
+
     public function test_to_array_pins_wire_format(): void
     {
         // Under the reflection-based ArrayableTrait the property names ARE the
@@ -132,6 +162,7 @@ final class OrderPaidTest extends TestCase
             eligibleAmountCents: 8000,
             orderUuid: '11111111-2222-3333-4444-555555555555',
             sequence: 5,
+            invoiceNeeded: true,
         );
         $event->setSite(Site::PL);
         $event->setEventId();
@@ -150,6 +181,7 @@ final class OrderPaidTest extends TestCase
             'eligibleAmountCents' => 8000,
             'orderUuid' => '11111111-2222-3333-4444-555555555555',
             'sequence' => 5,
+            'invoiceNeeded' => true,
         ], $array['data']);
         $this->assertSame('order.paid.v1', $array['routingKey']);
     }
