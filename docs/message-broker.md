@@ -155,7 +155,7 @@ the snapshot — do not confuse it with sequenced `OrderDeleted`.
 
 The RabbitMQ transport is at-least-once: an event can be redelivered (consumer
 scale-out, DLQ replay, nacks). For most events that is harmless, but the order
-lifecycle events (`OrderPaid`, `OrderCancelled`, `OrderDeleted`, `OrderRestored`)
+lifecycle events (`OrderPaid`, `OrderCancelled`, `OrderInvoiceChanged`, `OrderDeleted`, `OrderRestored`)
 each undo an earlier one, so a **stale redelivery arriving after its inverse**
 would otherwise re-apply an effect that has already been reversed. The `sequence`
 field lets consumers drop those.
@@ -171,13 +171,13 @@ axis says nothing about the others:
 
 | Axis | Events | Meaning |
 |------|--------|---------|
-| **Payment** | `OrderPaid` / `OrderCancelled` | order is paid / marked unpaid |
+| **Payment** | `OrderPaid` / `OrderCancelled` / `OrderInvoiceChanged` | order is paid / marked unpaid / invoice flag changed |
 | **Existence** | `OrderRestored` / `OrderDeleted` | order exists / is deleted |
 | **Return** | `OrderReturnStateChanged` | cumulative returned share of the order |
 
 The producer (agcore) keeps one monotonic counter **per order, per axis** and
 stamps every event with the next value on its axis. Counters survive
-delete/undelete.
+delete/undelete. `OrderInvoiceChanged` shares the payment-axis counter.
 
 ### The contract
 
@@ -190,7 +190,7 @@ delete/undelete.
   `sequence = 0` is always applied — there is no staleness information to compare.
 - Because the three axes have separate counters, staleness is judged
   **within an axis only**: an `OrderDeleted` (existence) is never compared
-  against an `OrderPaid` (payment) watermark.
+  against an `OrderPaid` or `OrderInvoiceChanged` (payment) watermark.
 - **The return axis is the one exception to "`sequence = 0` is always applied", and it
   is the consumer's rule to enforce.** Its payload is cumulative, so an unsequenced
   event cannot be ordered against the watermark at all — applying one would let a

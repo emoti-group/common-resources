@@ -22,6 +22,7 @@ final class OrderPaid extends AbstractEmotiEvent implements EmotiEventInterface
          * See "Event sequencing" in docs/message-broker.md.
          */
         public int $sequence = 0,
+        public bool $invoiceNeeded = false,
     ) {}
 
     public static function routingName(): string
