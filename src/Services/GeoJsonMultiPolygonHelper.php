@@ -52,6 +52,10 @@ final class GeoJsonMultiPolygonHelper
         }
         $mp = LocationsHelper::complexifyGeoJsonTypes($polygons);
 
+        if ($mp->type !== GeoJsonGeometryType::MULTIPOLYGON) {
+            return $mp;
+        }
+
         return self::fixGeoJson($mp);
     }
 
